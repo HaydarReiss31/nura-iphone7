@@ -870,3 +870,13 @@ im 1-MB-Bereich ist nur 0xdf000..0xe0000), dann Endpunkte 32+ (SPU-Protokoll) f�
 - Offen: UART-Takt (vermutlich 24 MHz), Pinmux der AOP-UART-Pins (setzt sonst der laufende AOP),
   Register ULCON/UCON (Samsung: 8N1 = 3, Polling = 5), welche der drei UARTs (Kandidat UART1 0x2_10cc_4000),
   und die genaue Byte-Folge (SYS 0x7e/0x4e, PLAY 0x06/0x02).
+
+### UART-Einstellungen vollständig, erster Sendeversuch: iPhone eingefroren (2026-11-14, 22:45)
+- UART-Takt: TLV „NClk“ = 24 000 000 (die anderen TLV: pClk/cClk = 192 MHz) -> 1 MBaud: Reg 0x28 = 0x000c0005.
+- UART öffnen (0x105fd44): Reg 0 |= 3, OSR-Standard 13, Reg 8 |= 7, Reg 4 Bit 3:2 = 1, Reg 0xc &= ~0x11.
+  [+24]/[+28] der UART-Objekte sind **Interrupt**-Controller/-Nummer (0x10005 = Typ 1, IRQ 5), kein Taktgatter.
+- AOP-GPIO 0-24 gelesen: Pins 3/5/7 als GPIO-Ausgang low, 4 Funktion 1, 6 Eingang mit Pull-up – UART-Pins noch
+  nicht sicher zugeordnet.
+- `tools/maggie_uart.py` (UART konfigurieren, Bytes senden, RX lesen). Erster Gesamtlauf (SIO, mca1, MCLK,
+  Maggie laden, Verstärker, Domänen 1-3, dann `maggie_uart.py 0x06`): **iPhone eingefroren**, Ausgabe kam nicht
+  mehr an – welcher Schritt es war, ist offen. Beim nächsten Mal die Schritte einzeln ausführen.
