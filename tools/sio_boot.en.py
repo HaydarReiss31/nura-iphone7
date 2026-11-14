@@ -35,6 +35,12 @@ def w32(o, v):
     ctypes.c_uint32.from_address(ava + o).value = v & 0xffffffff
 
 
+# Linux enables auto-PM for ps_sio (0x2_0e08_0170) (bit 28) – when idle the SIO block is switched off,
+# an access to it then freezes the iPhone. Minimum state PS_MIN (bits 19:16) = 0xf keeps it on.
+_pm = mmap.mmap(fd, 0x4000, mmap.MAP_SHARED, mmap.PROT_READ | mmap.PROT_WRITE, offset=0x20e080000)
+_ps = ctypes.c_uint32.from_address(ctypes.addressof(ctypes.c_char.from_buffer(_pm)) + 0x170)
+_ps.value = _ps.value | 0x000f0000
+log(f"ps_sio = {_ps.value:#x}")
 log("before: CPU +0x44 = %#x, windows " % r32(0x44) + " ".join(f"{r32(o):#x}" for o in range(0x08, 0x40, 4)))
 if r32(0x44) & 0x10 and os.environ.get("NEUSTART") != "1":
     sys.exit("SIO is already running (NEUSTART=1 forces)")

@@ -1304,5 +1304,7 @@
  "(AOP-GPIO 0x2_100f_0000 + Pin·4, Wert 0x78a20; Standard: keiner).\"\"\"": "(AOP GPIO 0x2_100f_0000 + pin·4, value 0x78a20; default: none).\"\"\"",
  "print(f\"AOP-GPIO {p}: {alt:#x} -> {struct.unpack_from('<I', g, p * 4)[0]:#x}\")": "print(f\"AOP-GPIO {p}: {alt:#x} -> {struct.unpack_from('<I', g, p * 4)[0]:#x}\")",
  "print(f\"  -> {b:#04x}  Status {r(0x10):#x}\")": "print(f\"  -> {b:#04x}  status {r(0x10):#x}\")",
- "print(\"empfangen:\", bytes(rx).hex(\" \") or \"(nichts)\", \" Status\", hex(r(0x10)), \"FIFO\", hex(r(0x18)))": "print(\"received:\", bytes(rx).hex(\" \") or \"(nothing)\", \" status\", hex(r(0x10)), \"FIFO\", hex(r(0x18)))"
+ "print(\"empfangen:\", bytes(rx).hex(\" \") or \"(nichts)\", \" Status\", hex(r(0x10)), \"FIFO\", hex(r(0x18)))": "print(\"received:\", bytes(rx).hex(\" \") or \"(nothing)\", \" status\", hex(r(0x10)), \"FIFO\", hex(r(0x18)))",
+ "# Linux schaltet für ps_sio (0x2_0e08_0170) Auto-PM ein (Bit 28) – im Leerlauf wird der SIO-Block abgeschaltet,": "# Linux enables auto-PM for ps_sio (0x2_0e08_0170) (bit 28) – when idle the SIO block is switched off,",
+ "# ein Zugriff darauf friert das iPhone ein. Mindestzustand PS_MIN (Bit 19:16) = 0xf hält ihn an.": "# an access to it then freezes the iPhone. Minimum state PS_MIN (bits 19:16) = 0xf keeps it on."
 }

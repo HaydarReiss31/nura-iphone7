@@ -880,3 +880,14 @@ im 1-MB-Bereich ist nur 0xdf000..0xe0000), dann Endpunkte 32+ (SPU-Protokoll) f�
 - `tools/maggie_uart.py` (UART konfigurieren, Bytes senden, RX lesen). Erster Gesamtlauf (SIO, mca1, MCLK,
   Maggie laden, Verstärker, Domänen 1-3, dann `maggie_uart.py 0x06`): **iPhone eingefroren**, Ausgabe kam nicht
   mehr an – welcher Schritt es war, ist offen. Beim nächsten Mal die Schritte einzeln ausführen.
+
+### Ursache der Einfrierer beim SIO-Start: Auto-PM von ps_sio (2026-11-14, 23 Uhr)
+- Nach dem Boot steht ps_sio (0x2_0e08_0170) auf 0x1f0000ff: an, aber Auto-PM (Bit 28) mit PS_MIN 0 – Linux
+  lässt den Block im Leerlauf abschalten (wie früher beim AOP). Zugriff auf AKF 0x2_0ae0_0000 friert dann ein.
+  Mit **0x1f0f00ff** (PS_MIN = 0xf) läuft alles stabil. `sio_boot.py` setzt das jetzt selbst.
+- Schrittweiser Aufbau ohne AOP-Start getestet und stabil: SIO, mca1 (48 kHz), MCLK, Maggie (Ping ok),
+  Verstärker, AOP-Domänen 1-3, UART1 lesen/konfigurieren (Reg 0x28 = 0x000c0005), Byte 0x06 gesendet
+  (UTRSTAT zeigt Senden), keine Antwort auf RX.
+- Hörtest 11: weiter Knacken, Verstärker weiter SPCLK_ERR -> das Byte erreicht Maggie wohl nicht (UART-Pins nicht
+  auf UART-Funktion, falsche UART oder falsches Byte). Nächster Schritt: Pin-Zuordnung der AOP-UARTs aus der
+  AOP-Firmware (GPIO-Konfiguration beim Dienststart) bestimmen.
