@@ -859,3 +859,14 @@ im 1-MB-Bereich ist nur 0xdf000..0xe0000), dann Endpunkte 32+ (SPU-Protokoll) f�
   **Kandidat für die Maggie-UART: UART1 = 0x2_10cc_4000.** Baudrate/Taktquelle noch offen.
 - Nächster Schritt: UART-Konfiguration (Baudrate, Format) aus der UART-Klasse (vtbl 0x1077b04) bzw. dem
   Dienst lesen, dann UART1 konfigurieren und das Mux-Byte (0x06 „AP“) an Maggie senden; Antwort auf RX prüfen.
+
+### Maggie-UART: Baudrate und Teilerformel (2026-11-14, 22:15)
+- Mux-/Maggie-Dienst-Init (AOP 0x10108f8): `[this+32]->vt+4(0x2000000, 1000000)` -> **1 MBaud**.
+- UART-Klasse, Baudrate setzen (AOP 0x105fc90): Takt = [obj+32] (beim Start gesetzt, Wert aus einer
+  Takttabelle, noch nicht bestimmt), Überabtastung OSR = [obj+36] (Standard 16?), bei Baud > 999 999 OSR = 4;
+  Sonderfall 1 250 000 bei OSR 13 -> OSR 10 und Reg 0x34/0x38 = 0x330cc. Teiler = gerundet Takt/(OSR·Baud),
+  **Reg +0x28 = (Teiler − 1) | ((16 − OSR) << 16)**.
+- Für 1 MBaud also OSR 4, Reg +0x28 = (Takt/4 MHz − 1) | 0xc0000; bei 24 MHz Takt: 0x000c0005.
+- Offen: UART-Takt (vermutlich 24 MHz), Pinmux der AOP-UART-Pins (setzt sonst der laufende AOP),
+  Register ULCON/UCON (Samsung: 8N1 = 3, Polling = 5), welche der drei UARTs (Kandidat UART1 0x2_10cc_4000),
+  und die genaue Byte-Folge (SYS 0x7e/0x4e, PLAY 0x06/0x02).
