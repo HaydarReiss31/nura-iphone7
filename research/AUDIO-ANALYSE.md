@@ -846,3 +846,16 @@ im 1-MB-Bereich ist nur 0xdf000..0xe0000), dann Endpunkte 32+ (SPU-Protokoll) f�
   AOP läuft.
 - Nächster Schritt: UART-Klasse (vtbl 0x1077b04) und Mux-Dienst-Konstruktor lesen -> welche UART an Maggie
   hängt, welche Domäne sie braucht, Baudrate; dann das Umschalt-Byte vom AP aus senden.
+
+### AOP-UARTs sicher erreichbar (2026-11-14, 22 Uhr)
+- AOP-Startcode (0x10a668c ff.): setState(1/2/3, 2) -> drei UART-Objekte (0x1090990/0x10909e8/0x1090a40,
+  Basis 0x10cc0000/4000/8000) bekommen [+32] = Takt-Objekt und werden initialisiert -> setState(1/2/3, 0).
+  Domänen 1/2/3 = PMGR-mini 0x80018/0x80020/0x80028 (Tabelle AOP 0x106a750).
+- Vom AP aus: Domänen 1-3 einschalten (`aop_dom.py 0x18 0x20 0x28`: 0xa00 -> 0x2ff), danach sind
+  **0x2_10cc_0000, 0x2_10cc_4000, 0x2_10cc_8000 lesbar** (Samsung-UART: UTRSTAT +0x10 = 6, +0x1c = 0x11,
+  Version +0x3c = 0x10005; ULCON/UCON = 0, also unkonfiguriert). Ohne die Domänen friert ein Zugriff ein.
+- Objekte: UART0 -> Dienst bei 0x10a8650 (vtbl 0x1068290, Parameter 3/4/1), UART1 -> Dienst-Objekt mit vtbl
+  0x106a5a8 (Methoden bei 0x101016f/0x1010171, also im Maggie-/Mux-Codebereich 0x1010xxx; Parameter 5/6/2).
+  **Kandidat für die Maggie-UART: UART1 = 0x2_10cc_4000.** Baudrate/Taktquelle noch offen.
+- Nächster Schritt: UART-Konfiguration (Baudrate, Format) aus der UART-Klasse (vtbl 0x1077b04) bzw. dem
+  Dienst lesen, dann UART1 konfigurieren und das Mux-Byte (0x06 „AP“) an Maggie senden; Antwort auf RX prüfen.
