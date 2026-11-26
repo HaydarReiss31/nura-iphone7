@@ -15,6 +15,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git python3-venv libusb-1.0-0 kpartx openssl clang lld llvm make gcc device-tree-compiler
 
+      - name: palera1n stub (not needed for kernel build)
+        run: |
+          printf '#!/bin/sh\necho "palera1n stub"\n' | sudo tee /usr/local/bin/palera1n >/dev/null
+          sudo chmod +x /usr/local/bin/palera1n
+
       - name: Build kernel
         shell: bash
         run: |
