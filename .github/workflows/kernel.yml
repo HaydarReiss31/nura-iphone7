@@ -1,0 +1,43 @@
+name: kernel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Host packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git python3-venv libusb-1.0-0 kpartx openssl
+
+      - name: Build kernel
+        shell: bash
+        run: |
+          set -o pipefail
+          {
+            ./build.sh deps
+            yes "" | ./build.sh init
+            tools/kernel-custom.sh
+          } 2>&1 | tee build.log
+
+      - name: Collect packages and public keys
+        if: always()
+        run: |
+          mkdir -p artifacts
+          sudo find "$HOME" "$GITHUB_WORKSPACE" -path "$GITHUB_WORKSPACE/artifacts" -prune -o \
+            -type f \( -name 'linux-*.apk' -o -name '*.rsa.pub' -path '*config_abuild*' \) \
+            -exec cp -n {} artifacts/ \;
+          cp build.log artifacts/ || true
+          sudo chown -R "$USER" artifacts
+          ls -lh artifacts
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nura-iphone7-kernel
+          path: artifacts/
